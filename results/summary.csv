@@ -1,0 +1,5 @@
+config,build,scale_mode,single_copy,lm_head,peak_oncard_GiB,steps_minutes,tok_per_s,vs_bf16,skipped,MCC,Accuracy,F1,ROC_AUC
+bf16,wheel,n/a,n/a,no,26.39,31.64,569,1.000,0,0.6593,0.8290,0.8231,0.8996
+fp8_dual,wheel,tensor,no,no,27.08,29.29,614,1.080,0,0.6618,0.8280,0.8157,0.9069
+fp8_single_frozen,fork,tensor_frozen,yes,yes,18.71,30.27,596,1.045,0,0.6295,0.8132,0.8036,0.8909
+fp8_single_dynamic,fork,tensor_dynamic,yes,yes,18.77,31.71,566,0.998,0,0.6767,0.8366,0.8277,0.9079

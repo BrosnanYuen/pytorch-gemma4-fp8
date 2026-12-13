@@ -1,0 +1,14 @@
+# Build deps for the patched PyTorch, and runtime deps for the trainer.
+cmake>=3.21
+ninja
+pyyaml
+typing_extensions
+numpy
+# runtime
+torch==2.14.1            # or the locally built fork
+transformers>=5.27
+peft>=0.22
+accelerate
+datasets
+safetensors
+scikit-learn
