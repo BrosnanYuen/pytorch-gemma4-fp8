@@ -273,7 +273,7 @@ Both are implemented; the difference is when the activation scale is computed.
 
 | | dynamic (default) | frozen (`--fp8-freeze-after N`) |
 |---|---|---|
-| scale | recomputed every call from `|x|.amax()` | one global constant per phase, calibrated over the first N steps |
+| scale | recomputed every call from `\|x\|.amax()` | one global constant per phase, calibrated over the first N steps |
 | per-step cost | one reduction per quantisation | nothing (`x·2⁻ᵏ` only) |
 | adapts to outlier layers | yes | no |
 | measured speed | 31.71 min / 568 tok/s | 30.27 min / 596 tok/s (+4.5 %) |
