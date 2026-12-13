@@ -64,15 +64,15 @@ def quant(x2, mode, statics):
         s = (torch.pow(2.0, torch.ceil(torch.log2(statics.float().clamp_min(1e-30))))).reshape(1, 1)
         inv = (1.0 / s).to(x2.dtype)
         x8 = (x2 * inv).to(torch.float8_e4m3fn)          # exact: no clamp needed under pow2
-        return x8, s.expand(x2.shape[0], 1).contiguous()
+        return x8, s.reshape(1, 1).contiguous()
     else:                                    # static / cast: scalar from calibration
         s = statics.reshape(1, 1)
     if mode == "cast":                       # multiply by 1/s instead of dividing
         x8 = (x2.float() * (1.0 / s)).clamp(-E4M3_MAX, E4M3_MAX).to(torch.float8_e4m3fn)
     else:
         x8 = (x2.float() / s).clamp(-E4M3_MAX, E4M3_MAX).to(torch.float8_e4m3fn)
-    if s.numel() == 1 and mode != "row":
-        s = s.expand(x2.shape[0], 1).contiguous()      # RowWise wants (M,1) contiguous
+    if s.numel() == 1:
+        s = s.reshape(1, 1).contiguous()   # TensorWise: BOTH scales must be singletons
     return x8, s
 
 
@@ -110,6 +110,8 @@ def main():
     t_bf16 = bench(run_bf16, args.iters)
 
     results = {"bf16": t_bf16}
+    # "row" (per-token A) is only valid with per-channel weight scales; with the
+    # singleton weight scale used here torch rejects it, so it is reported as n/a.
     for mode in ("row", "tensor", "static", "cast", "pow2"):
         def run_fp8():
             out = {}
@@ -127,9 +129,15 @@ def main():
                                                  scale_b=wsc.unsqueeze(0),
                                                  out_dtype=torch.bfloat16)
             return out
-        results[mode] = bench(run_fp8, args.iters)
+        try:
+            results[mode] = bench(run_fp8, args.iters)
+        except Exception as e:
+            results[mode] = None
+            print(f"{mode:8s} n/a  ({type(e).__name__}: mixed activation/weight scaling schemes)")
 
     for mode, t in results.items():
+        if t is None:
+            continue
         per_layer = t * 1e3
         x48 = t * 48
         speed = t_bf16 / t
